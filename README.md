@@ -1,52 +1,100 @@
-# Pacman
+# Pac-Man Classic
 
-A Pac-Man clone built with [pygame](https://www.pygame.org/). Features two mazes, four ghosts
-(Blinky, Pinky, Inky, Clyde) with scatter/chase modes, power pellets, fruit bonuses, lives,
-score/level tracking, and pause support.
+A Python and Pygame implementation of the classic maze-chase game. Clear the pellets,
+avoid the ghosts, and use power pellets to turn the tables.
+
+## Features
+
+- Two maze layouts that alternate as the level increases
+- Blinky, Pinky, Inky, and Clyde with distinct movement behavior
+- Scatter, chase, freight, and spawn ghost modes
+- Regular pellets and power pellets
+- Bonus fruit and 5 starting lives
+- Score, level, and life tracking
+- Maze transitions, flashing level-clear effects, and pause support
 
 ## Requirements
 
-- Python 3.9+
-- pygame
-- numpy
+- Python 3.9 or newer
+- Pygame 2.5.0 or newer
+- NumPy 1.26.0 or newer
 
 ## Installation
 
+Clone the repository and enter the project directory:
+
 ```bash
-pip install -r requirements.txt
+git clone https://github.com/Ifaz2611/Pacman_Classic.git
+cd Pacman_Classic
 ```
 
-## Running
+Create and activate a virtual environment:
+
+```bash
+# Windows
+python -m venv .venv
+.venv\Scripts\activate
+
+# macOS / Linux
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Install the dependencies:
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+## Play
+
+Start the game from the project root:
 
 ```bash
 python main.py
 ```
 
+The game opens a 448 x 576-pixel window. Close the window to exit.
+
 ## Controls
 
-| Key | Action        |
-|-----|---------------|
+| Key | Action |
+|---|---|
 | Arrow keys | Move Pac-Man |
-| Space | Pause / resume |
+| Space | Pause or resume |
 
-## Project structure
+## How to Play
 
-```
-├── main.py              # Entry point
-├── pacman/              # Game package
-│   ├── game.py          # GameController: main loop, scoring, level logic
-│   ├── pacman.py        # Pac-Man entity
-│   ├── ghosts.py        # Ghost entities and GhostGroup
-│   ├── modes.py         # Scatter/chase/freight mode controller
-│   ├── nodes.py         # Maze node graph
-│   ├── pellets.py       # Pellets and power pellets
-│   ├── fruit.py         # Bonus fruit
-│   ├── sprites.py       # Sprite sheet rendering
-│   ├── text.py          # Score / level / message text
-│   ├── mazedata.py      # Maze definitions (portals, spawn points)
-│   ├── constants.py     # Game constants and asset/data paths
-│   ├── assets/          # Spritesheets and font
-│   └── data/            # Maze layout text files
-├── requirements.txt
+Eat every pellet in the maze to advance to the next level. The layout alternates
+between two mazes as levels increase.
+
+- Normal pellets increase the score.
+- Power pellets temporarily make ghosts vulnerable.
+- Eating a vulnerable ghost sends it back toward the ghost home.
+- Bonus fruit appears during a level and is worth extra points.
+- Contact with an active ghost costs a life.
+- The game continues until all 5 lives are lost.
+
+## Project Structure
+
+```text
+Pacman_Complete/
+├── main.py                  # Application entry point
+├── requirements.txt         # Python dependencies
+├── pacman/
+│   ├── game.py              # Main loop, scoring, lives, and level flow
+│   ├── pacman.py            # Pac-Man movement and pellet collisions
+│   ├── ghosts.py            # Ghost entities and shared ghost behavior
+│   ├── modes.py             # Scatter, chase, freight, and spawn modes
+│   ├── nodes.py             # Maze graph and portal connections
+│   ├── pellets.py           # Pellet collections and power pellets
+│   ├── fruit.py             # Bonus fruit behavior
+│   ├── sprites.py           # Sprite-sheet image handling
+│   ├── text.py              # Score, level, and status text
+│   ├── mazedata.py          # Maze-specific layout and spawn data
+│   ├── constants.py         # Screen, color, direction, and path constants
+│   ├── assets/              # Spritesheets and font
+│   └── data/                # Maze and rotation data files
 └── README.md
 ```

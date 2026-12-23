@@ -21,7 +21,9 @@ class Ghost(Entity):
     def reset(self):
         Entity.reset(self)
         self.points = 200
+        self.mode.reset()
         self.directionMethod = self.goalDirection
+        self.homeNode.denyAccess(DOWN, self)
 
     def update(self, dt):
         self.sprites.update(dt)
@@ -145,6 +147,10 @@ class GhostGroup(object):
     def setSpawnNode(self, node):
         for ghost in self:
             ghost.setSpawnNode(node)
+
+    def setHomeNode(self, node):
+        for ghost in self:
+            ghost.homeNode = node
 
     def updatePoints(self):
         for ghost in self:

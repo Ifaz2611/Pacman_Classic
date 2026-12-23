@@ -19,7 +19,10 @@ class Pause(object):
         self.timer = 0
         self.func = func
         self.pauseTime = pauseTime
-        self.flip()
+        if pauseTime is not None:
+            self.paused = True
+        else:
+            self.flip()
 
     def flip(self):
         self.paused = not self.paused

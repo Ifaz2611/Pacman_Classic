@@ -33,6 +33,7 @@ class GameController(object):
         self.flashTimer = 0
         self.fruitCaptured = []
         self.fruitNode = None
+        self.fruitSpawned = set()
         self.mazedata = MazeData()
 
     def setBackground(self):
@@ -54,9 +55,12 @@ class GameController(object):
         self.nodes = NodeGroup(mazefile)
         self.mazedata.obj.setPortalPairs(self.nodes)
         self.mazedata.obj.connectHomeNodes(self.nodes)
+        self.fruit = None
+        self.fruitSpawned = set()
         self.pacman = Pacman(self.nodes.getNodeFromTiles(*self.mazedata.obj.pacmanStart))
         self.pellets = PelletGroup(mazefile)
         self.ghosts = GhostGroup(self.nodes.getStartTempNode(), self.pacman)
+        self.ghosts.setHomeNode(self.nodes.nodesLUT[self.nodes.homekey])
 
         self.ghosts.pinky.setStartNode(self.nodes.getNodeFromTiles(*self.mazedata.obj.addOffset(2, 3)))
         self.ghosts.inky.setStartNode(self.nodes.getNodeFromTiles(*self.mazedata.obj.addOffset(0, 3)))
@@ -142,7 +146,7 @@ class GameController(object):
                 exit()
             elif event.type == KEYDOWN:
                 if event.key == K_SPACE:
-                    if self.pacman.alive:
+                    if self.pacman.alive and self.pause.pauseTime is None:
                         self.pause.setPause(playerPaused=True)
                         if not self.pause.paused:
                             self.textgroup.hideText()
@@ -193,17 +197,17 @@ class GameController(object):
                             self.pause.setPause(pauseTime=3, func=self.resetLevel)
     
     def checkFruitEvents(self):
-        if self.pellets.numEaten == 50 or self.pellets.numEaten == 140:
+        if self.pellets.numEaten in (50, 140) and self.pellets.numEaten not in self.fruitSpawned:
+            self.fruitSpawned.add(self.pellets.numEaten)
             if self.fruit is None:
-                self.fruit = Fruit(self.nodes.getNodeFromTiles(9, 20), self.level)
-                print(self.fruit)
+                self.fruit = Fruit(self.nodes.getNodeFromTiles(*self.mazedata.obj.fruitStart), self.level)
         if self.fruit is not None:
             if self.pacman.collideCheck(self.fruit):
                 self.updateScore(self.fruit.points)
                 self.textgroup.addText(str(self.fruit.points), WHITE, self.fruit.position.x, self.fruit.position.y, 8, time=1)
                 fruitCaptured = False
-                for fruit in self.fruitCaptured:
-                    if fruit.get_offset() == self.fruit.image.get_offset():
+                for capturedFruit in self.fruitCaptured:
+                    if capturedFruit.get_offset() == self.fruit.image.get_offset():
                         fruitCaptured = True
                         break
                 if not fruitCaptured:
@@ -226,6 +230,7 @@ class GameController(object):
         self.pause.paused = True
         self.startGame()
         self.textgroup.updateLevel(self.level)
+        self.textgroup.showText(READYTXT)
 
     def restartGame(self):
         self.lives = 5
@@ -244,6 +249,7 @@ class GameController(object):
         self.pause.paused = True
         self.pacman.reset()
         self.ghosts.reset()
+        self.nodes.denyHomeAccessList(self.ghosts)
         self.fruit = None
         self.textgroup.showText(READYTXT)
 

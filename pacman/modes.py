@@ -32,6 +32,12 @@ class ModeController(object):
         self.current = self.mainmode.mode
         self.entity = entity 
 
+    def reset(self):
+        self.mainmode = MainMode()
+        self.current = self.mainmode.mode
+        self.timer = 0
+        self.time = None
+
     def update(self, dt):
         self.mainmode.update(dt)
         if self.current is FREIGHT:

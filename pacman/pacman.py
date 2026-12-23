@@ -29,6 +29,8 @@ class Pacman(Entity):
 
     def update(self, dt):	
         self.sprites.update(dt)
+        if not self.alive:
+            return
         self.position += self.directions[self.direction]*self.speed*dt
         direction = self.getValidKey()
         if self.overshotTarget():
