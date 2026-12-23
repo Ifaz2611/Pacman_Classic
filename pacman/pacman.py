@@ -13,6 +13,7 @@ class Pacman(Entity):
         self.direction = LEFT
         self.setBetweenNodes(LEFT)
         self.alive = True
+        self.desiredDirection = STOP
         self.sprites = PacmanSprites(self)
 
     def reset(self):
@@ -20,6 +21,7 @@ class Pacman(Entity):
         self.direction = LEFT
         self.setBetweenNodes(LEFT)
         self.alive = True
+        self.desiredDirection = STOP
         self.image = self.sprites.getStartImage()
         self.sprites.reset()
 
@@ -27,28 +29,28 @@ class Pacman(Entity):
         self.alive = False
         self.direction = STOP
 
+    def queueDirection(self, direction):
+        self.desiredDirection = direction
+
     def update(self, dt):	
         self.sprites.update(dt)
         if not self.alive:
             return
+        if self.oppositeDirection(self.desiredDirection):
+            self.reverseDirection()
+            self.desiredDirection = STOP
         self.position += self.directions[self.direction]*self.speed*dt
-        direction = self.getValidKey()
         if self.overshotTarget():
             self.node = self.target
             if self.node.neighbors[PORTAL] is not None:
                 self.node = self.node.neighbors[PORTAL]
-            self.target = self.getNewTarget(direction)
-            if self.target is not self.node:
-                self.direction = direction
-            else:
-                self.target = self.getNewTarget(self.direction)
-
+            if self.desiredDirection is not STOP and self.validDirection(self.desiredDirection):
+                self.direction = self.desiredDirection
+                self.desiredDirection = STOP
+            self.target = self.getNewTarget(self.direction)
             if self.target is self.node:
                 self.direction = STOP
             self.setPosition()
-        else: 
-            if self.oppositeDirection(direction):
-                self.reverseDirection()
 
     def getValidKey(self):
         key_pressed = pygame.key.get_pressed()

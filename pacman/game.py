@@ -13,6 +13,8 @@ from .sprites import LifeSprites
 from .sprites import MazeSprites
 from .mazedata import MazeData
 
+KEY_DIRECTIONS = {K_UP: UP, K_DOWN: DOWN, K_LEFT: LEFT, K_RIGHT: RIGHT}
+
 class GameController(object):
     def __init__(self):
         pygame.init()
@@ -108,7 +110,7 @@ class GameController(object):
         
 
     def update(self):
-        dt = self.clock.tick(30) / 1000.0
+        dt = self.clock.tick(60) / 1000.0
         self.textgroup.update(dt)
         self.pellets.update(dt)
         if not self.pause.paused:
@@ -145,7 +147,10 @@ class GameController(object):
             if event.type == QUIT:
                 exit()
             elif event.type == KEYDOWN:
-                if event.key == K_SPACE:
+                if event.key in (K_UP, K_DOWN, K_LEFT, K_RIGHT):
+                    if self.pacman.alive:
+                        self.pacman.queueDirection(KEY_DIRECTIONS[event.key])
+                elif event.key == K_SPACE:
                     if self.pacman.alive and self.pause.pauseTime is None:
                         self.pause.setPause(playerPaused=True)
                         if not self.pause.paused:
